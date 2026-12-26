@@ -77,15 +77,17 @@ $groups = [
         </div>
         <div class="pages">
             <?php foreach ([1, 2, 3] as $n): ?>
-            <a class="page-btn" href="images/brand/announce-<?php echo $n; ?>.webp" data-dialog="page-<?php echo $n; ?>"><img src="images/brand/announce-<?php echo $n; ?>.webp" alt="" width="1200" height="1696" loading="lazy"><span>หน้า <?php echo $n; ?></span></a>
+            <a class="page-btn" href="images/brand/announce-<?php echo $n; ?>.webp" data-dialog="pagesBox" data-slide="<?php echo $n - 1; ?>"><img src="images/brand/announce-<?php echo $n; ?>.webp" alt="" width="1200" height="1696" loading="lazy"><span>หน้า <?php echo $n; ?></span></a>
             <?php endforeach; ?>
         </div>
-        <?php foreach ([1, 2, 3] as $n): ?>
-        <dialog class="sheet sheet-paper" id="page-<?php echo $n; ?>" aria-label="ประกาศหน้า <?php echo $n; ?>">
+        <dialog class="sheet sheet-paper" id="pagesBox" aria-label="ประกาศตัวจริง 3 หน้า">
             <form method="dialog"><button class="sheet-close" aria-label="ปิด"><svg aria-hidden="true"><use href="#i-close"/></svg></button></form>
-            <img src="images/brand/announce-<?php echo $n; ?>.webp" alt="ภาพสแกนประกาศหน้า <?php echo $n; ?> อ่านแบบข้อความได้จากไฟล์ PDF หรือสรุปในหน้านี้" width="1200" height="1696" loading="lazy">
+            <div class="paper-pages" data-swipe="หน้าประกาศ">
+                <?php foreach ([1, 2, 3] as $n): ?>
+                <img src="images/brand/announce-<?php echo $n; ?>.webp" alt="ภาพสแกนประกาศหน้า <?php echo $n; ?> อ่านแบบข้อความได้จากไฟล์ PDF หรือสรุปในหน้านี้" width="1200" height="1696" loading="lazy">
+                <?php endforeach; ?>
+            </div>
         </dialog>
-        <?php endforeach; ?>
     </section>
 
     <section class="wrap ask">

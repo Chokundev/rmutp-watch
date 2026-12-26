@@ -10,10 +10,6 @@
         history.replaceState(null, '', url);
     }
 
-    // จอเล็กเมนูเลื่อนแนวนอน เลื่อนให้เห็นหน้าปัจจุบัน
-    var here = $('.admin-top [aria-current]'), nav = here && here.closest('nav');
-    if (nav) nav.scrollLeft = here.offsetLeft - nav.offsetLeft - 20;
-
     // ---------- ตาราง ----------
     function setupTable(box) {
         var step = Number(box.dataset.table) || 20, limit = step;
@@ -159,7 +155,10 @@
 
     // เซิร์ฟเวอร์ปฏิเสธฟอร์ม ให้เปิดกล่องเดิมพร้อมข้อมูลที่กรอกไว้
     var again = $('[data-reopen]');
-    if (again) again.click();
+    if (again) {
+        again.click();
+        $('form:not([method=dialog])', document.getElementById(again.dataset.form)).dataset.dirty = '1';
+    }
 
     // กันกดบันทึกซ้ำ
     document.addEventListener('submit', function (e) {

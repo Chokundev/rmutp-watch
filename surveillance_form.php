@@ -22,7 +22,7 @@ $userStmt->execute([$_SESSION['user_id']]);
 $currentUser = $userStmt->fetch(PDO::FETCH_ASSOC);
 
 // 2. ดึงข้อมูลคณะทั้งหมดมาใส่ใน Dropdown
-$stmt = $pdo->query("SELECT id, name FROM faculties ORDER BY name ASC");
+$stmt = $pdo->query("SELECT id, name, campus, logo_image FROM faculties ORDER BY name ASC");
 $faculties = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
 $status_message = '';
@@ -123,13 +123,14 @@ $notices = [
             <?php if ($currentUser): ?>
             <p><strong><?php echo h($currentUser['username']); ?></strong><span><?php echo h($currentUser['faculty_name'] ?? 'ทีมศูนย์ส่วนกลาง'); ?></span></p>
             <?php endif; ?>
-            <button class="btn btn-soft btn-small" type="submit" name="logout" value="1">ออกจากระบบ</button>
+            <button class="btn btn-soft btn-small" type="submit" name="logout" value="1">ออก<span>จากระบบ</span></button>
         </form>
     </div>
 </header>
 
-<main id="main" class="wrap">
+<main id="main">
 <?php if ($sent): ?>
+    <div class="wrap">
     <div class="sent" id="sentPage" data-draft="surveillance_form_data">
         <?php sent_scene('cheer', 'shield', '#6fab3a'); ?>
         <div class="sent-text">
@@ -145,57 +146,53 @@ $notices = [
             </div>
         </div>
     </div>
+    </div>
 <?php else: ?>
-    <div class="report">
-        <div>
-            <div class="report-head">
-                <h1 class="page-title">รายงานการเฝ้าระวัง</h1>
-                <p class="lead">ส่งได้ทั้งวันที่ปกติและวันที่พบเรื่องน่าห่วง หนึ่งคณะต่อหนึ่งรายงาน</p>
-            </div>
-
+    <?php form_band('รายงานถึงศูนย์เฝ้าระวัง', ''); ?>
+    <div class="wrap report">
+        <div class="report-main">
             <?php if ($status_message) form_notice($notices[$status_message][0], $notices[$status_message][1]); ?>
+            <?php form_parts(['สถานการณ์', 'รายละเอียด', 'ผู้ตรวจ']); ?>
 
             <form id="surveillanceForm" class="fields" method="POST" action="surveillance_form.php" enctype="multipart/form-data"
                   data-draft="surveillance_form_data" <?php echo upload_limits(); ?>>
 
-                <div class="field">
-                    <label for="target_faculty_id">ไปดูที่คณะไหน</label>
-                    <select class="input" id="target_faculty_id" name="target_faculty_id" required aria-describedby="target_faculty_id_error">
-                        <option value="">เลือกคณะ</option>
-                        <?php foreach ($faculties as $fac): ?>
-                        <option value="<?php echo (int) $fac['id']; ?>"<?php if ($old['target_faculty_id'] === (string) $fac['id']) echo ' selected'; ?>><?php echo h($fac['name']); ?></option>
-                        <?php endforeach; ?>
-                    </select>
-                    <p class="field-error" id="target_faculty_id_error"><svg aria-hidden="true"><use href="#i-warn"/></svg>เลือกคณะที่ไปเฝ้าระวัง</p>
-                </div>
+                <section class="part" id="part-1" aria-labelledby="part-1-title">
+                    <div class="part-head"><h2 id="part-1-title">สถานการณ์</h2><p>ส่งได้ทั้งวันที่ปกติและวันที่พบเรื่องน่าห่วง หนึ่งคณะต่อหนึ่งรายงาน</p></div>
+                    <?php faculty_field('target_faculty_id', 'ไปดูที่คณะไหน', $faculties, $old['target_faculty_id'], 'เลือกคณะที่ไปเฝ้าระวัง'); ?>
+                    <fieldset class="field" aria-describedby="status_error">
+                        <legend class="field-label">สถานการณ์เป็นอย่างไร</legend>
+                        <div class="choices">
+                            <label class="choice choice-ok"><input type="radio" name="status" value="normal" required<?php if ($old['status'] === 'normal') echo ' checked'; ?>><span><strong>ปกติ</strong>กิจกรรมเรียบร้อยดี</span></label>
+                            <label class="choice choice-warn"><input type="radio" name="status" value="abnormal" required<?php if ($old['status'] === 'abnormal') echo ' checked'; ?>><span><strong>พบสิ่งไม่ปกติ</strong>อยากให้ศูนย์เข้ามาดู</span></label>
+                        </div>
+                        <p class="field-error" id="status_error"><svg aria-hidden="true"><use href="#i-warn"/></svg>เลือกหนึ่งข้อ</p>
+                    </fieldset>
+                </section>
 
-                <fieldset class="field" aria-describedby="status_error">
-                    <legend class="field-label">สถานการณ์เป็นอย่างไร</legend>
-                    <div class="choices">
-                        <label class="choice choice-ok"><input type="radio" name="status" value="normal" required<?php if ($old['status'] === 'normal') echo ' checked'; ?>><span><strong>ปกติ</strong>กิจกรรมเรียบร้อยดี</span></label>
-                        <label class="choice choice-warn"><input type="radio" name="status" value="abnormal" required<?php if ($old['status'] === 'abnormal') echo ' checked'; ?>><span><strong>พบสิ่งไม่ปกติ</strong>อยากให้ศูนย์เข้ามาดู</span></label>
+                <section class="part" id="part-2" aria-labelledby="part-2-title">
+                    <div class="part-head"><h2 id="part-2-title">รายละเอียด</h2></div>
+                    <div class="field">
+                        <label for="description">กิจกรรมทำอะไรบ้าง</label>
+                        <p class="hint" id="description_hint">บอกเวลาเริ่มและเลิก ถ้าพบสิ่งไม่ปกติ บอกจุดเกิดเหตุด้วย</p>
+                        <textarea class="input" id="description" name="description" rows="5" required aria-describedby="description_hint description_error" placeholder="เช่น แนะนำตัวและซ้อมเพลงเชียร์ที่ลานกิจกรรม เริ่ม 16.00 เลิก 17.30 น. มีอาจารย์อยู่ด้วยตลอด"><?php echo h($old['description']); ?></textarea>
+                        <p class="field-error" id="description_error"><svg aria-hidden="true"><use href="#i-warn"/></svg>เล่าสิ่งที่เห็นสั้น ๆ ก็ได้</p>
                     </div>
-                    <p class="field-error" id="status_error"><svg aria-hidden="true"><use href="#i-warn"/></svg>เลือกหนึ่งข้อ</p>
-                </fieldset>
+                    <?php photo_field('รูปจากพื้นที่', 'ไม่มีก็ส่งได้', 'fileCountError'); ?>
+                </section>
 
-                <div class="field">
-                    <label for="description">กิจกรรมทำอะไรบ้าง</label>
-                    <p class="hint" id="description_hint">บอกเวลาเริ่มและเลิก ถ้าพบสิ่งไม่ปกติ บอกจุดเกิดเหตุด้วย</p>
-                    <textarea class="input" id="description" name="description" rows="5" required aria-describedby="description_hint description_error" placeholder="เช่น แนะนำตัวและซ้อมเพลงเชียร์ที่ลานกิจกรรม เริ่ม 16.00 เลิก 17.30 น. มีอาจารย์อยู่ด้วยตลอด"><?php echo h($old['description']); ?></textarea>
-                    <p class="field-error" id="description_error"><svg aria-hidden="true"><use href="#i-warn"/></svg>เล่าสิ่งที่เห็นสั้น ๆ ก็ได้</p>
-                </div>
+                <section class="part" id="part-3" aria-labelledby="part-3-title">
+                    <div class="part-head"><h2 id="part-3-title">ผู้ตรวจ</h2></div>
+                    <div class="field">
+                        <label for="inspector_name">ชื่อและนามสกุลผู้ตรวจ</label>
+                        <input class="input" type="text" id="inspector_name" name="inspector_name" required autocomplete="name" aria-describedby="inspector_name_error" value="<?php echo h($old['inspector_name']); ?>">
+                        <p class="field-error" id="inspector_name_error"><svg aria-hidden="true"><use href="#i-warn"/></svg>ใส่ชื่อคนที่ลงพื้นที่</p>
+                    </div>
+                </section>
 
-                <?php photo_field('รูปจากพื้นที่', 'ไม่มีก็ส่งได้', 'fileCountError'); ?>
-
-                <div class="field">
-                    <label for="inspector_name">ชื่อและนามสกุลผู้ตรวจ</label>
-                    <input class="input" type="text" id="inspector_name" name="inspector_name" required autocomplete="name" aria-describedby="inspector_name_error" value="<?php echo h($old['inspector_name']); ?>">
-                    <p class="field-error" id="inspector_name_error"><svg aria-hidden="true"><use href="#i-warn"/></svg>ใส่ชื่อคนที่ลงพื้นที่</p>
-                </div>
-
+                <p class="hint">ข้อความที่พิมพ์ไว้จะอยู่ในเครื่องนี้จนกว่าจะส่งสำเร็จ<br><button class="text-btn" type="button" data-dialog="clearBox">ล้างแบบฟอร์ม</button></p>
                 <div class="send">
                     <button class="btn btn-primary" type="submit" id="submitBtn"><svg aria-hidden="true"><use href="#i-doc"/></svg><span>ส่งรายงาน</span></button>
-                    <p class="hint">ข้อความที่พิมพ์ไว้จะอยู่ในเครื่องนี้จนกว่าจะส่งสำเร็จ<br><button class="text-btn" type="button" data-dialog="clearBox">ล้างแบบฟอร์ม</button></p>
                 </div>
             </form>
         </div>
@@ -221,11 +218,12 @@ $notices = [
         </aside>
     </div>
 
+    <?php faculty_picker($faculties, 'ไปดูที่คณะไหน'); ?>
     <?php clear_form_dialog(); ?>
 <?php endif; ?>
 </main>
 
-<?php site_footer(); ?>
-<script src="assets/js/report-form.js" defer></script>
+<?php site_footer(true); ?>
+<script src="<?php echo asset('assets/js/report-form.js'); ?>" defer></script>
 </body>
 </html>

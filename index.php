@@ -50,10 +50,14 @@ $central_contacts = central_contacts();
         </svg>
 
         <div class="hero-text">
-            <img class="hero-mark" src="images/brand/mark.svg" alt="" width="104" height="104">
+            <div class="hero-org">
+                <img src="images/brand/mark.svg" alt="" width="96" height="96">
+                <img src="images/brand/sc-logo.webp" alt="RMUTP Student Council &amp; Organization" width="96" height="96">
+            </div>
+            <p class="hero-owner"><strong>สภานักศึกษาและองค์การนักศึกษา</strong> <span class="keep">มหาวิทยาลัยเทคโนโลยีราชมงคลพระนคร</span></p>
             <h1>ศูนย์เฝ้าระวัง</h1>
             <p class="hero-event">กิจกรรมรับน้องใหม่และประชุมเชียร์ มทร.พระนคร</p>
-            <p class="hero-line">เจอกิจกรรมที่ไม่โอเค เล่าให้พี่ฟังได้ เราเป็นสภานักศึกษาและองค์การนักศึกษา ที่คอยดูแลให้ทุกคนปลอดภัย</p>
+            <p class="hero-line"><span class="keep">เจอกิจกรรมที่ไม่โอเค เล่าให้พี่ฟังได้</span> <span class="keep">เราคอยดูแลให้ทุกคนปลอดภัย</span></p>
             <div class="hero-actions">
                 <a class="btn btn-primary" href="complaint_form.php"><svg aria-hidden="true"><use href="#i-chat"/></svg>แจ้งเหตุ</a>
                 <a class="btn btn-soft" href="#contact"><svg aria-hidden="true"><use href="#i-phone"/></svg>โทรหาศูนย์</a>

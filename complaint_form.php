@@ -4,7 +4,7 @@ require_once 'upload_helper.php';
 require_once 'site_parts.php';
 
 // ดึงข้อมูลคณะทั้งหมดมาใส่ใน Dropdown
-$stmt = $pdo->query("SELECT id, name FROM faculties ORDER BY name ASC");
+$stmt = $pdo->query("SELECT id, name, campus, logo_image FROM faculties ORDER BY name ASC");
 $faculties = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
 $status_message = '';
@@ -61,10 +61,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 $sent = $_SERVER['REQUEST_METHOD'] === 'GET' && isset($_GET['sent']);
 
 $notices = [
-    'missing' => ['ยังกรอกไม่ครบ', 'เลือกคณะ เล่าสิ่งที่เจอ และใส่ช่องทางติดต่อกลับ แล้วกดแจ้งเหตุอีกครั้ง'],
-    'invalid_file' => ['มีไฟล์ที่ไม่ใช่รูป', 'แนบได้เฉพาะ JPG, PNG, HEIC และ WebP ข้อความที่พิมพ์ไว้ยังอยู่ เลือกรูปใหม่แล้วกดแจ้งเหตุอีกครั้ง'],
-    'too_large' => ['รูปใหญ่เกินไป', 'ข้อความที่พิมพ์ไว้ยังอยู่ ลดจำนวนรูปหรือเลือกรูปที่เล็กลง แล้วกดแจ้งเหตุอีกครั้ง'],
-    'error' => ['ระบบบันทึกเรื่องไม่สำเร็จ', 'ข้อความที่พิมพ์ไว้ยังอยู่ กดแจ้งเหตุอีกครั้ง ถ้ายังไม่ได้ โทรหาศูนย์ได้เลย'],
+    'missing' => ['ยังกรอกไม่ครบ', 'เลือกคณะ เล่าสิ่งที่เจอ และใส่ช่องทางติดต่อกลับ แล้วกดส่งอีกครั้ง'],
+    'invalid_file' => ['มีไฟล์ที่ไม่ใช่รูป', 'แนบได้เฉพาะ JPG, PNG, HEIC และ WebP ข้อความที่พิมพ์ไว้ยังอยู่ เลือกรูปใหม่แล้วกดส่งอีกครั้ง'],
+    'too_large' => ['รูปใหญ่เกินไป', 'ข้อความที่พิมพ์ไว้ยังอยู่ ลดจำนวนรูปหรือเลือกรูปที่เล็กลง แล้วกดส่งอีกครั้ง'],
+    'error' => ['ระบบบันทึกเรื่องไม่สำเร็จ', 'ข้อความที่พิมพ์ไว้ยังอยู่ กดส่งอีกครั้ง ถ้ายังไม่ได้ โทรหาศูนย์ได้เลย'],
 ];
 ?>
 <!DOCTYPE html>
@@ -76,8 +76,9 @@ $notices = [
 
 <?php site_header('index.php', false); ?>
 
-<main id="main" class="wrap">
+<main id="main">
 <?php if ($sent): ?>
+    <div class="wrap">
     <div class="sent" id="sentPage" data-draft="complaint_form_data">
         <?php sent_scene('thanks', 'heart', '#e77bc4'); ?>
         <div class="sent-text">
@@ -94,77 +95,74 @@ $notices = [
             </div>
         </div>
     </div>
+    </div>
 <?php else: ?>
-    <div class="report">
-        <div>
-            <a class="back" href="index.php"><svg aria-hidden="true"><use href="#i-back"/></svg>กลับหน้าแรก</a>
-            <div class="report-head">
-                <h1 class="page-title">เล่าให้เราฟังได้เลย</h1>
-                <p class="lead">ไม่ต้องเรียบเรียงให้สวย เล่าเท่าที่จำได้ก็พอ</p>
+    <?php form_band('แจ้งเหตุถึงศูนย์เฝ้าระวัง', 'index.php', mascot('note')); ?>
+    <div class="wrap report report-to">
+        <aside class="report-side">
+            <div class="aside">
+                <div class="aside-text">
+                    <h2 class="field-label">ใครเห็นข้อมูลของคุณ</h2>
+                    <ul class="safe-list">
+                        <li><svg aria-hidden="true"><use href="#i-check"/></svg><div>เห็นเฉพาะทีมแอดมินของศูนย์</div></li>
+                        <li><svg aria-hidden="true"><use href="#i-check"/></svg><div>ไม่แสดงบนหน้าเว็บสาธารณะ</div></li>
+                        <li><svg aria-hidden="true"><use href="#i-check"/></svg><div>ใช้ช่องทางที่ให้ไว้เพื่อติดต่อเรื่องนี้</div></li>
+                    </ul>
+                    <p class="aside-where"><strong>ที่ตั้งศูนย์</strong>สำนักงานสภานักศึกษาและองค์การนักศึกษา ชั้น 4 อาคารกองพัฒนานักศึกษา มทร.พระนคร ศูนย์เทเวศร์</p>
+                </div>
             </div>
+            <p class="urgent">ถ้ามีคนอยู่ในอันตรายตอนนี้ โทร <a href="tel:1669">1669</a> หรือ <a href="tel:191">191</a> ก่อน</p>
+        </aside>
 
+        <div class="report-main">
             <?php if ($status_message): ?>
             <?php form_notice($notices[$status_message][0], $notices[$status_message][1]); ?>
             <?php endif; ?>
+            <?php form_parts(['เหตุการณ์', 'รูปหลักฐาน', 'ติดต่อกลับ']); ?>
 
             <form id="complaintForm" class="fields" method="POST" action="complaint_form.php" enctype="multipart/form-data"
                   data-draft="complaint_form_data" <?php echo upload_limits(); ?>>
 
-                <div class="field">
-                    <label for="faculty_id">เกิดขึ้นที่คณะไหน</label>
-                    <select class="input" id="faculty_id" name="faculty_id" required aria-describedby="faculty_id_error">
-                        <option value="">เลือกคณะ</option>
-                        <?php foreach ($faculties as $fac): ?>
-                        <option value="<?php echo (int) $fac['id']; ?>"<?php if ($old['faculty_id'] === (string) $fac['id']) echo ' selected'; ?>><?php echo h($fac['name']); ?></option>
-                        <?php endforeach; ?>
-                    </select>
-                    <p class="field-error" id="faculty_id_error"><svg aria-hidden="true"><use href="#i-warn"/></svg>เลือกคณะที่เกิดเหตุ</p>
-                </div>
+                <section class="part" id="part-1" aria-labelledby="part-1-title">
+                    <div class="part-head"><h2 id="part-1-title">เหตุการณ์</h2><p>เล่าเท่าที่จำได้ก็พอ ไม่ต้องเรียบเรียงให้สวย</p></div>
+                    <?php faculty_field('faculty_id', 'เกิดขึ้นที่คณะไหน', $faculties, $old['faculty_id'], 'เลือกคณะที่เกิดเหตุ'); ?>
+                    <div class="field">
+                        <label for="incident_details">เกิดอะไรขึ้น</label>
+                        <p class="hint" id="incident_details_hint">ถ้าจำได้ บอกวัน เวลา สถานที่ และคนที่เกี่ยวข้องด้วย</p>
+                        <textarea class="input" id="incident_details" name="incident_details" rows="6" required aria-describedby="incident_details_hint incident_details_error" placeholder="เช่น เย็นวันพุธ รุ่นพี่ให้อยู่ต่อที่ลานกิจกรรมจนเกือบสองทุ่ม ใครขอกลับก่อนจะโดนตะคอก"><?php echo h($old['incident_details']); ?></textarea>
+                        <p class="field-error" id="incident_details_error"><svg aria-hidden="true"><use href="#i-warn"/></svg>เล่าสิ่งที่เจอสั้น ๆ ก็ได้</p>
+                    </div>
+                </section>
 
-                <div class="field">
-                    <label for="incident_details">เกิดอะไรขึ้น</label>
-                    <p class="hint" id="incident_details_hint">ถ้าจำได้ บอกวัน เวลา สถานที่ และคนที่เกี่ยวข้องด้วย</p>
-                    <textarea class="input" id="incident_details" name="incident_details" rows="6" required aria-describedby="incident_details_hint incident_details_error" placeholder="เช่น เย็นวันพุธ รุ่นพี่ให้อยู่ต่อที่ลานกิจกรรมจนเกือบสองทุ่ม ใครขอกลับก่อนจะโดนตะคอก"><?php echo h($old['incident_details']); ?></textarea>
-                    <p class="field-error" id="incident_details_error"><svg aria-hidden="true"><use href="#i-warn"/></svg>เล่าสิ่งที่เจอสั้น ๆ ก็ได้</p>
-                </div>
+                <section class="part" id="part-2" aria-labelledby="part-2-title">
+                    <div class="part-head"><h2 id="part-2-title">รูปหลักฐาน</h2><p>รูปช่วยให้ตรวจสอบง่ายขึ้น แต่ไม่มีก็แจ้งได้</p></div>
+                    <?php photo_field('แนบรูป', 'ข้ามได้', 'complaintFileCountError'); ?>
+                </section>
 
-                <?php photo_field('รูปหลักฐาน', 'ไม่มีก็แจ้งได้', 'complaintFileCountError'); ?>
+                <section class="part" id="part-3" aria-labelledby="part-3-title">
+                    <div class="part-head"><h2 id="part-3-title">ติดต่อกลับ</h2><p>ไม่ต้องบอกชื่อ ใช้แค่ช่องทางเดียว</p></div>
+                    <div class="field">
+                        <label for="reporter_contact">ให้เราติดต่อกลับทางไหน</label>
+                        <p class="hint" id="reporter_contact_hint">อีเมล เบอร์โทร หรือ LINE ID อย่างใดอย่างหนึ่ง ทีมแอดมินของศูนย์เท่านั้นที่เห็น</p>
+                        <input class="input" type="text" id="reporter_contact" name="reporter_contact" required aria-describedby="reporter_contact_hint reporter_contact_error" placeholder="เช่น 081-234-5678" value="<?php echo h($old['reporter_contact']); ?>">
+                        <p class="field-error" id="reporter_contact_error"><svg aria-hidden="true"><use href="#i-warn"/></svg>ใส่ช่องทางติดต่อกลับหนึ่งอย่าง</p>
+                    </div>
+                </section>
 
-                <div class="field">
-                    <label for="reporter_contact">ให้เราติดต่อกลับทางไหน</label>
-                    <p class="hint" id="reporter_contact_hint">อีเมล เบอร์โทร หรือ LINE ID อย่างใดอย่างหนึ่ง ไม่ต้องบอกชื่อ ทีมแอดมินของศูนย์เท่านั้นที่เห็น</p>
-                    <input class="input" type="text" id="reporter_contact" name="reporter_contact" required aria-describedby="reporter_contact_hint reporter_contact_error" placeholder="เช่น 081-234-5678" value="<?php echo h($old['reporter_contact']); ?>">
-                    <p class="field-error" id="reporter_contact_error"><svg aria-hidden="true"><use href="#i-warn"/></svg>ใส่ช่องทางติดต่อกลับหนึ่งอย่าง</p>
-                </div>
-
+                <p class="hint">ข้อความที่พิมพ์ไว้จะอยู่ในเครื่องนี้จนกว่าจะส่งสำเร็จ<br><button class="text-btn" type="button" data-dialog="clearBox">ล้างแบบฟอร์ม</button></p>
                 <div class="send">
-                    <button class="btn btn-primary" type="submit" id="submitComplaintBtn"><svg aria-hidden="true"><use href="#i-chat"/></svg><span>แจ้งเหตุ</span></button>
-                    <p class="hint">ข้อความที่พิมพ์ไว้จะอยู่ในเครื่องนี้จนกว่าจะส่งสำเร็จ<br><button class="text-btn" type="button" data-dialog="clearBox">ล้างแบบฟอร์ม</button></p>
+                    <button class="btn btn-primary" type="submit" id="submitComplaintBtn"><svg aria-hidden="true"><use href="#i-chat"/></svg><span>ส่งเรื่องถึงศูนย์เฝ้าระวัง</span></button>
                 </div>
             </form>
         </div>
-
-        <aside class="report-side">
-            <div class="aside">
-                <div class="aside-text">
-                    <h2 class="field-label">ข้อมูลของคุณ</h2>
-                    <ul class="safe-list">
-                        <li><svg aria-hidden="true"><use href="#i-check"/></svg><div>เห็นเฉพาะทีมแอดมินของศูนย์</div></li>
-                        <li><svg aria-hidden="true"><use href="#i-check"/></svg><div>ไม่แสดงบนหน้าเว็บสาธารณะ</div></li>
-                        <li><svg aria-hidden="true"><use href="#i-check"/></svg><div>เราใช้ช่องทางที่ให้ไว้เพื่อติดต่อเรื่องนี้</div></li>
-                    </ul>
-                </div>
-                <?php if ($pic = mascot('note')): ?><div class="aside-pic"><img src="<?php echo $pic; ?>" alt=""></div><?php endif; ?>
-            </div>
-            <p class="urgent">ถ้ามีคนอยู่ในอันตรายตอนนี้ โทร <a href="tel:1669">1669</a> หรือ <a href="tel:191">191</a> ก่อน</p>
-        </aside>
     </div>
 
+    <?php faculty_picker($faculties, 'เกิดขึ้นที่คณะไหน'); ?>
     <?php clear_form_dialog(); ?>
 <?php endif; ?>
 </main>
 
-<?php site_footer(); ?>
-<script src="assets/js/report-form.js" defer></script>
+<?php site_footer(!$sent); ?>
+<script src="<?php echo asset('assets/js/report-form.js'); ?>" defer></script>
 </body>
 </html>

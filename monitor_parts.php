@@ -130,11 +130,11 @@ function monitor_page_start($title, $analytics = false) { ?>
 <!DOCTYPE html>
 <html lang="th" class="mon">
 <?php ob_start(); site_head($title . ' - ' . SYSTEM_ADMIN, SYSTEM_ADMIN, $analytics, true);
-    echo str_replace('</head>', "    <link rel=\"stylesheet\" href=\"assets/css/monitor.css\">\n</head>", ob_get_clean());
+    echo str_replace('</head>', "    <link rel=\"stylesheet\" href=\"" . asset('assets/css/monitor.css') . "\">\n</head>", ob_get_clean());
 }
 
 function monitor_page_end() { ?>
-<script src="assets/js/monitor.js" defer></script>
+<script src="<?php echo asset('assets/js/monitor.js'); ?>" defer></script>
 </body>
 </html>
 <?php }

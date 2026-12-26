@@ -113,13 +113,10 @@ form[data-mode="add"] .only-edit, form[data-mode="edit"] .only-add { display: no
 .evidence img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 
 @media (max-width: 1080px) {
-  .admin-top .top-in { flex-wrap: wrap; gap: 8px 16px; padding-top: 10px; }
-  .admin-top nav { display: block; order: 3; width: calc(100% + 40px); margin-inline: -20px; overflow-x: auto; scrollbar-width: none; }
-  .admin-top nav ul { padding: 0 20px 10px; width: max-content; }
-  .admin-top nav a { min-height: 44px; }
+  .admin-main { padding-bottom: 48px; }
 }
 @media (max-width: 720px) {
-  .lists .chips { margin-inline: -20px; }
+  .lists .chips { margin-inline: -20px; position: static; }
   .admin-top .top-in { column-gap: 8px; }
   .admin-top .who .btn { padding-inline: 14px; }
   .stats { gap: 10px; }

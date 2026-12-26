@@ -52,6 +52,53 @@
         });
     } catch (e) { /* ร่างเสีย ใช้ฟอร์มว่าง */ }
 
+    // มือถือ: เลือกคณะจากแผ่นที่มีโลโก้ ค่าจริงยังอยู่ใน select เดิม
+    var select = form.querySelector('[data-pick]'), picker = document.getElementById('pickBox');
+    var pick = document.createElement('button');
+    pick.type = 'button';
+    pick.className = 'input pick';
+    pick.setAttribute('aria-haspopup', 'dialog');
+    select.classList.add('has-pick');
+    select.after(pick);
+    function showPick() {
+        var on = null;
+        picker.querySelectorAll('[data-value]').forEach(function (b) {
+            var same = b.dataset.value === select.value;
+            b.setAttribute('aria-pressed', String(same));
+            if (same) on = b;
+        });
+        pick.textContent = '';
+        if (on) pick.append(on.querySelector('.fac-logo').cloneNode(true));
+        var text = document.createElement('span');
+        text.textContent = on ? on.querySelector('strong').textContent : 'เลือกคณะ';
+        pick.append(text);
+        pick.setAttribute('aria-label', select.labels[0].textContent + ' ' + text.textContent);
+    }
+    pick.addEventListener('click', function () { picker.showModal(); });
+    select.addEventListener('focus', function () { if (pick.offsetParent) pick.focus(); });
+    select.addEventListener('change', showPick);
+    picker.addEventListener('click', function (e) {
+        var b = e.target.closest('[data-value]');
+        if (!b) return;
+        select.value = b.dataset.value;
+        ['input', 'change'].forEach(function (n) { select.dispatchEvent(new Event(n, { bubbles: true })); });
+        picker.close();
+    });
+    showPick();
+
+    // ติ๊กส่วนที่กรอกครบแล้วบนแถบความคืบหน้า
+    function showParts() {
+        document.querySelectorAll('.parts a').forEach(function (a) {
+            var part = document.querySelector(a.hash);
+            var need = fields.filter(function (f) { return part.contains(f); });
+            var done = need.length ? need.every(function (f) { return value(f) !== ''; }) : files.length > 0;
+            a.classList.toggle('is-done', done);
+            a.querySelector('.sr').textContent = done ? ' กรอกแล้ว' : '';
+        });
+    }
+    form.addEventListener('input', showParts);
+    form.addEventListener('change', showParts);
+
     function saveDraft() {
         var data = {};
         fields.forEach(function (f) { data[f.name] = f.type === 'radio' ? value(f) : f.value; });
@@ -117,6 +164,7 @@
         var problem = photoProblem();
         photoError.textContent = problem;
         photoField.classList.toggle('is-wrong', !!problem);
+        showParts();
     }
 
     // ใส่รายการรูปที่เหลือกลับเข้า input เพื่อให้ฟอร์มส่งแบบปกติ
@@ -143,7 +191,7 @@
         var wrong = fields.filter(function (f) { return !check(f); });
         if (wrong.length || photoProblem()) {
             e.preventDefault();
-            (wrong[0] || input).focus();
+            (wrong[0] === select && pick.offsetParent ? pick : wrong[0] || input).focus();
             return;
         }
         if (button.disabled) { e.preventDefault(); return; }
@@ -167,7 +215,9 @@
         });
         files = [];
         sync();
+        showPick();
         store.del(localStorage, KEY);
         if (notice) notice.remove();
     });
+    showParts();
 })();

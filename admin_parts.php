@@ -67,11 +67,19 @@ function admin_header($current) {
         </nav>
         <div class="who">
             <p><strong><?php echo h($_SESSION['admin_name'] ?? 'ผู้ดูแลระบบ'); ?></strong><span><?php echo h($_SESSION['admin_email'] ?? ''); ?></span></p>
-            <a class="btn btn-soft btn-small" href="admin_logout.php">ออกจากระบบ</a>
+            <a class="btn btn-soft btn-small" href="admin_logout.php">ออก<span>จากระบบ</span></a>
         </div>
     </div>
 </header>
-<?php }
+<?php
+    tab_bar([
+        ['admin_dashboard.php', 'ภาพรวม', 'i-home'],
+        ['admin_faculties.php', 'คณะ', 'i-building'],
+        ['admin_users.php', 'บัญชี', 'i-user'],
+        ['admin_logs.php', 'ประวัติ', 'i-clock'],
+        ['admin_monitor_live.php', 'จอสด', 'i-screen', ' target="_blank" rel="noopener"'],
+    ], $current, 'เมนูล่าง');
+}
 
 // $messages: ['status' => [สำเร็จหรือไม่, ข้อความ]]
 function admin_flash($messages, $status) {
@@ -115,5 +123,5 @@ function delete_dialog($button, $extra = []) { ?>
 <?php }
 
 function admin_footer() { ?>
-<script src="assets/js/admin.js" defer></script>
+<script src="<?php echo asset('assets/js/admin.js'); ?>" defer></script>
 <?php }

@@ -85,6 +85,24 @@ $campuses = array_values(array_unique(array_filter(array_column($faculties, 'cam
         chips.querySelectorAll('.chip').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.campus === campus)); });
         document.getElementById('dirCount').textContent = 'แสดง ' + n + ' คณะ';
     }
+    // ปัดซ้ายขวาบนรายการ เปลี่ยนไปศูนย์ถัดไป เว้นขอบจอไว้ให้ท่าย้อนกลับของเครื่อง
+    var sx, sy;
+    var dir = document.getElementById('dir');
+    dir.addEventListener('touchstart', function (e) {
+        var t = e.touches[0];
+        sx = e.touches.length === 1 && t.clientX > 28 && t.clientX < innerWidth - 28 ? t.clientX : null;
+        sy = t.clientY;
+    }, { passive: true });
+    dir.addEventListener('touchend', function (e) {
+        if (sx === null) return;
+        var dx = e.changedTouches[0].clientX - sx, dy = e.changedTouches[0].clientY - sy;
+        if (Math.abs(dx) < 70 || Math.abs(dx) < Math.abs(dy) * 2) return;
+        var on = chips.querySelector('[aria-pressed="true"]'), next = dx < 0 ? on.nextElementSibling : on.previousElementSibling;
+        if (!next) return;
+        next.click();
+        chips.scrollTo({ left: next.offsetLeft - 40, behavior: calm.matches ? 'auto' : 'smooth' });
+        if (dir.getBoundingClientRect().top < 0) chips.scrollIntoView({ block: 'start' });
+    }, { passive: true });
     chips.addEventListener('click', function (e) {
         var chip = e.target.closest('.chip');
         if (!chip) return;
