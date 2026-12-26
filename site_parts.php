@@ -170,6 +170,7 @@ function site_head($title, $description, $analytics = true, $admin = false) { ?>
     <link rel="manifest" href="manifest.json">
 <?php endif; ?>
     <link rel="preload" href="assets/fonts/mitr-500-thai.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="assets/fonts/anuphan-thai.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="<?php echo asset('assets/css/motion.css'); ?>">
     <link rel="stylesheet" href="<?php echo asset('assets/css/site.css'); ?>">
 <?php if ($admin): ?>
@@ -177,7 +178,7 @@ function site_head($title, $description, $analytics = true, $admin = false) { ?>
     <meta name="robots" content="noindex">
 <?php else: ?>
     <!-- โหลดหน้าถัดไปล่วงหน้าเมื่อกำลังจะกด ให้เปลี่ยนหน้าได้ต่อเนื่อง -->
-    <script type="speculationrules">{"prefetch":[{"urls":["index.php","complaint_form.php","announce.php","faculties_info.php"],"eagerness":"moderate"}]}</script>
+    <script type="speculationrules">{"prerender":[{"urls":["index.php","announce.php","faculties_info.php"],"eagerness":"moderate"}],"prefetch":[{"urls":["complaint_form.php"],"eagerness":"moderate"}]}</script>
 <?php endif; ?>
     <script src="<?php echo asset('assets/js/site.js'); ?>" defer></script>
 </head>

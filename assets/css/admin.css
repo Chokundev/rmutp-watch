@@ -11,7 +11,7 @@
 .head-actions { display: flex; flex-wrap: wrap; gap: 8px; }
 button.btn { border: 0; cursor: pointer; }
 .btn-danger { background: var(--alert); color: var(--paper); }
-.btn-danger:hover { background: #8f1712; }
+@media (hover: hover) { .btn-danger:hover { background: #8f1712; } }
 
 .flash { display: flex; align-items: center; gap: 12px; margin-bottom: 24px; padding: 14px 20px; border-radius: 16px; background: var(--leaf-soft); font-weight: 600; }
 .flash svg { width: 24px; height: 24px; flex: none; }
@@ -20,8 +20,8 @@ button.btn { border: 0; cursor: pointer; }
 /* ตัวเลขสรุป กดแล้วไปที่รายการนั้น */
 .stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
 .stat { display: grid; justify-items: start; align-content: start; padding: 22px 26px 24px; border: 0; border-radius: 24px; color: var(--ink); text-align: left; font: 600 var(--text-md)/1.5 var(--font-body); cursor: pointer; transition: transform var(--dur-press), box-shadow var(--dur-hover); }
-.stat:hover { box-shadow: inset 0 0 0 3px var(--brand); }
-.stat:active { transform: scale(0.98); }
+@media (hover: hover) { .stat:hover { box-shadow: inset 0 0 0 3px var(--brand); } }
+.stat:active { transform: scale(0.98); transition-duration: 0.06s; }
 .stat:focus-visible { border-radius: 24px; }
 .stat b { font: 500 3.25rem/1.15 var(--font-display); }
 .stat-complaint { background: var(--petal-soft); }
@@ -37,19 +37,19 @@ button.btn { border: 0; cursor: pointer; }
 .campus td.num { font-weight: 600; }
 .campus .zero { color: var(--ink-soft); font-weight: 400; }
 .link-btn { padding: 0; min-height: 44px; border: 0; background: none; color: var(--brand); font: 600 var(--text-md)/1.5 var(--font-body); text-align: left; text-decoration: underline; text-decoration-color: var(--brand-soft); text-underline-offset: 5px; cursor: pointer; }
-.link-btn:hover { text-decoration-color: currentColor; }
+@media (hover: hover) { .link-btn:hover { text-decoration-color: currentColor; } }
 
 /* ตาราง */
 table { width: 100%; border-collapse: collapse; font-size: var(--text-sm); }
 th { padding: 10px 14px; border-bottom: 2px solid var(--line); text-align: left; font-weight: 600; color: var(--ink-soft); white-space: nowrap; }
 th button { padding: 6px 0; border: 0; background: none; color: inherit; font: inherit; cursor: pointer; }
-th button:hover { color: var(--brand); }
+@media (hover: hover) { th button:hover { color: var(--brand); } }
 th button::after { content: ""; display: inline-block; width: 8px; height: 8px; margin-left: 8px; border: solid var(--line); border-width: 0 2.5px 2.5px 0; transform: translateY(-3px) rotate(45deg); }
 th[aria-sort] { color: var(--brand-deep); }
 th[aria-sort] button::after { border-color: var(--brand); }
 th[aria-sort="ascending"] button::after { transform: translateY(1px) rotate(-135deg); }
 td { padding: 14px; border-bottom: 1px solid var(--line); vertical-align: middle; }
-tbody tr:hover { background: var(--mist); }
+@media (hover: hover) { tbody tr:hover { background: var(--mist); } }
 td strong { font-weight: 600; }
 td .sub { display: block; color: var(--ink-soft); }
 .nowrap { white-space: nowrap; }
@@ -73,7 +73,7 @@ td .sub { display: block; color: var(--ink-soft); }
 .has-pics svg { width: 18px; height: 18px; color: var(--brand); }
 .row-actions { display: flex; justify-content: flex-end; gap: 6px; }
 .row-actions .btn { min-height: 44px; padding: 6px 16px; }
-tbody tr:hover .btn-soft { background: var(--brand-soft); }
+@media (hover: hover) { tbody tr:hover .btn-soft { background: var(--brand-soft); } }
 .del { color: var(--alert); }
 .fac-cell { display: flex; align-items: center; gap: 14px; }
 .fac-cell .fac-logo { width: 52px; height: 52px; padding: 5px; border-radius: 12px; border: 1px solid var(--line); flex: none; }
@@ -85,7 +85,7 @@ tbody tr:hover .btn-soft { background: var(--brand-soft); }
 .login-admin .login-side { background: var(--leaf-soft); }
 .login-admin .login-say { color: var(--ink); }
 .google-btn { background: var(--paper); color: var(--ink); box-shadow: inset 0 0 0 2px var(--line); }
-.google-btn:hover { background: var(--mist); }
+@media (hover: hover) { .google-btn:hover { background: var(--mist); } }
 .google-btn[disabled] { background: var(--mist); color: var(--ink-soft); }
 
 /* กล่องลอยหลังบ้าน */

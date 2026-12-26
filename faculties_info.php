@@ -85,33 +85,73 @@ $campuses = array_values(array_unique(array_filter(array_column($faculties, 'cam
         chips.querySelectorAll('.chip').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.campus === campus)); });
         document.getElementById('dirCount').textContent = 'แสดง ' + n + ' คณะ';
     }
-    // ปัดซ้ายขวาบนรายการ เปลี่ยนไปศูนย์ถัดไป เว้นขอบจอไว้ให้ท่าย้อนกลับของเครื่อง
-    var sx, sy;
-    var dir = document.getElementById('dir');
-    dir.addEventListener('touchstart', function (e) {
-        var t = e.touches[0];
-        sx = e.touches.length === 1 && t.clientX > 28 && t.clientX < innerWidth - 28 ? t.clientX : null;
-        sy = t.clientY;
-    }, { passive: true });
-    dir.addEventListener('touchend', function (e) {
-        if (sx === null) return;
-        var dx = e.changedTouches[0].clientX - sx, dy = e.changedTouches[0].clientY - sy;
-        if (Math.abs(dx) < 70 || Math.abs(dx) < Math.abs(dy) * 2) return;
-        var on = chips.querySelector('[aria-pressed="true"]'), next = dx < 0 ? on.nextElementSibling : on.previousElementSibling;
-        if (!next) return;
-        next.click();
-        chips.scrollTo({ left: next.offsetLeft - 40, behavior: calm.matches ? 'auto' : 'smooth' });
-        if (dir.getBoundingClientRect().top < 0) chips.scrollIntoView({ block: 'start' });
-    }, { passive: true });
+    var dir = document.getElementById('dir'), small = matchMedia('(max-width: 720px)'), busy = false;
+
+    // มือถือ: รายการเดิมเลื่อนออก รายการใหม่เลื่อนเข้าทางเดียวกับที่ปัด
+    function slide(chip, way, x) {
+        var out = [{ transform: 'translate3d(' + x + 'px,0,0)', opacity: 1 }, { transform: 'translate3d(' + (-way * 140 + x) + 'px,0,0)', opacity: 0 }];
+        busy = true;
+        dir.style.transform = '';
+        chips.scrollTo({ left: chip.offsetLeft - 40, behavior: 'smooth' });
+        dir.animate(out, { duration: 130, easing: 'ease-out', fill: 'both' }).finished.then(function (old) {
+            show(chip.dataset.campus);
+            var top = dir.getBoundingClientRect().top + scrollY - 140;
+            if (scrollY > top) scrollTo({ top: top, behavior: 'instant' });
+            dir.animate([{ transform: 'translate3d(' + way * 60 + 'px,0,0)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 300, easing: 'cubic-bezier(0.22, 0.8, 0.3, 1)' });
+            old.cancel();
+            busy = false;
+        });
+    }
+    function current() { return chips.querySelector('[aria-pressed="true"]'); }
     chips.addEventListener('click', function (e) {
-        var chip = e.target.closest('.chip');
-        if (!chip) return;
-        if (!document.startViewTransition || calm.matches) return show(chip.dataset.campus);
+        var chip = e.target.closest('.chip'), on = current();
+        if (!chip || busy || chip === on) return;
+        if (calm.matches || !dir.animate) return show(chip.dataset.campus);
+        if (small.matches || !document.startViewTransition) return slide(chip, on.compareDocumentPosition(chip) & 4 ? 1 : -1, 0);
         // ตั้งชื่อเฉพาะตอนกรอง การ์ดที่เหลือจึงเลื่อนไปที่ใหม่แทนการกระโดด
         cards.forEach(function (card) { card.style.viewTransitionName = card.id; });
         document.startViewTransition(function () { show(chip.dataset.campus); })
             .finished.finally(function () { cards.forEach(function (card) { card.style.viewTransitionName = ''; }); });
     });
+
+    // ปัดซ้ายขวาแล้วรายการขยับตามนิ้ว เว้นขอบจอไว้ให้ท่าย้อนกลับของเครื่อง
+    var pan = null;
+    dir.addEventListener('touchstart', function (e) {
+        var t = e.touches[0];
+        pan = !busy && small.matches && e.touches.length === 1 && t.clientX > 28 && t.clientX < innerWidth - 28 ? { x: t.clientX, y: t.clientY, dx: 0, path: [] } : null;
+    }, { passive: true });
+    dir.addEventListener('touchmove', function (e) {
+        if (!pan) return;
+        var dx = e.touches[0].clientX - pan.x, dy = e.touches[0].clientY - pan.y;
+        if (!pan.on) {
+            if (Math.abs(dx) < 8 && Math.abs(dy) < 8) return;
+            if (Math.abs(dx) < Math.abs(dy) * 1.3) { pan = null; return; }
+            pan.on = true;
+            pan.x += dx;
+            dx = 0;
+        }
+        pan.to = dx < 0 ? current().nextElementSibling : current().previousElementSibling;
+        // สุดทางแล้วหนืดขึ้น บอกว่าไม่มีต่อ
+        pan.dx = pan.to ? dx : dx * 0.25;
+        pan.path.push([e.timeStamp, dx]);
+        while (e.timeStamp - pan.path[0][0] > 120) pan.path.shift();
+        if (!calm.matches) dir.style.transform = 'translate3d(' + pan.dx + 'px,0,0)';
+    }, { passive: true });
+    function drop(e, cancel) {
+        var p = pan;
+        pan = null;
+        if (!p || !p.on) return;
+        var last = p.path[p.path.length - 1], speed = (last[1] - p.path[0][1]) / Math.max(1, e.timeStamp - p.path[0][0]);
+        var go = !cancel && p.to && (Math.abs(p.dx) > 90 || (Math.abs(speed) > 0.35 && speed * p.dx > 0 && Math.abs(p.dx) > 24));
+        if (go) {
+            if (calm.matches) return show(p.to.dataset.campus);
+            return slide(p.to, p.dx < 0 ? 1 : -1, p.dx);
+        }
+        dir.style.transform = '';
+        if (!calm.matches) dir.animate([{ transform: 'translate3d(' + p.dx + 'px,0,0)' }, { transform: 'none' }], { duration: 320, easing: 'cubic-bezier(0.32, 0.72, 0, 1)' });
+    }
+    dir.addEventListener('touchend', function (e) { drop(e, false); }, { passive: true });
+    dir.addEventListener('touchcancel', function (e) { drop(e, true); }, { passive: true });
 })();
 </script>
 </body>

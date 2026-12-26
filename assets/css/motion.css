@@ -3,19 +3,22 @@
 :root {
   --ease-out: cubic-bezier(0.22, 0.8, 0.3, 1);
   --ease-in: cubic-bezier(0.5, 0, 0.8, 0.4);
-  --dur-press: 0.14s;
+  --dur-press: 0.3s;
   --dur-hover: 0.2s;
   --dur-out: 0.18s;
   --dur-in: 0.32s;
+  /* แผ่นล่างบนมือถือ: ออกตัวเร็วแล้วค่อย ๆ หยุด เหมือนแผ่นของระบบ */
+  --ease-sheet: cubic-bezier(0.32, 0.72, 0, 1);
+  --dur-sheet: 0.42s;
 }
 
-/* เปลี่ยนหน้า: หน้าเก่าจางออก หน้าใหม่เลื่อนขึ้นเบา ๆ แถบบนอยู่กับที่ */
+/* เปลี่ยนหน้า: หน้าเก่าอยู่นิ่ง หน้าใหม่ค่อย ๆ ทับขึ้นมา จอจึงไม่วูบขาว แถบบนและเมนูล่างอยู่กับที่ */
 @view-transition { navigation: auto; }
-::view-transition-old(root) { animation: page-out var(--dur-out) var(--ease-in) both; }
-::view-transition-new(root) { animation: page-in var(--dur-in) var(--ease-out) both; }
+::view-transition-old(root) { animation: page-hold 0.26s both; mix-blend-mode: normal; }
+::view-transition-new(root) { animation: page-in 0.26s var(--ease-out) both; mix-blend-mode: normal; }
 ::view-transition-group(*) { animation-duration: var(--dur-in); animation-timing-function: var(--ease-out); }
-@keyframes page-out { to { opacity: 0; } }
-@keyframes page-in { from { opacity: 0; translate: 0 12px; } }
+@keyframes page-hold { to { opacity: 1; } }
+@keyframes page-in { from { opacity: 0; translate: 0 10px; } }
 
 /* กล่องลอยทุกชนิดเข้าและออกจังหวะเดียวกัน */
 @keyframes modal-in { from { opacity: 0; transform: translateY(24px) scale(0.97); } }
