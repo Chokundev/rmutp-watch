@@ -1,0 +1,170 @@
+<?php
+require_once 'db.php';
+require_once 'upload_helper.php';
+require_once 'site_parts.php';
+
+// ดึงข้อมูลคณะทั้งหมดมาใส่ใน Dropdown
+$stmt = $pdo->query("SELECT id, name FROM faculties ORDER BY name ASC");
+$faculties = $stmt->fetchAll(PDO::FETCH_ASSOC);
+
+$status_message = '';
+$old = [
+    'reporter_contact' => trim((string) ($_POST['reporter_contact'] ?? '')),
+    'faculty_id' => (string) ($_POST['faculty_id'] ?? ''),
+    'incident_details' => trim((string) ($_POST['incident_details'] ?? '')),
+];
+
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    // รูปรวมกันเกิน post_max_size แล้ว PHP จะทิ้งข้อมูลทั้งหมดที่ส่งมา
+    if (!$_POST && !$_FILES) {
+        $status_message = 'too_large';
+    } elseif ($old['reporter_contact'] === '' || $old['faculty_id'] === '' || $old['incident_details'] === '') {
+        $status_message = 'missing';
+    } elseif (isset($_FILES['evidence_images']['error']) && array_intersect((array) $_FILES['evidence_images']['error'], [UPLOAD_ERR_INI_SIZE, UPLOAD_ERR_FORM_SIZE])) {
+        $status_message = 'too_large';
+    } elseif (isset($_FILES['evidence_images']['name'][0]) && !all_uploads_are_images($_FILES['evidence_images'])) {
+        $status_message = 'invalid_file';
+    } else try {
+        $pdo->beginTransaction();
+
+        // บันทึกข้อมูลการร้องเรียน
+        $insertStmt = $pdo->prepare("INSERT INTO complaints (reporter_contact, incident_details, faculty_id) VALUES (?, ?, ?)");
+        $insertStmt->execute([$old['reporter_contact'], $old['incident_details'], $old['faculty_id']]);
+        $complaint_id = $pdo->lastInsertId();
+
+        // จัดการอัปโหลดรูปภาพหลักฐาน
+        if (isset($_FILES['evidence_images']) && $_FILES['evidence_images']['name'][0] != '') {
+            $total_files = min(count($_FILES['evidence_images']['name']), 10); // บังคับไม่เกิน 10 รูป
+
+            for ($i = 0; $i < $total_files; $i++) {
+                if ($_FILES['evidence_images']['error'][$i] === UPLOAD_ERR_OK) {
+                    $new_filename = store_uploaded_image($_FILES['evidence_images']['tmp_name'][$i], 'complaint_');
+
+                    if ($new_filename) {
+                        $imgStmt = $pdo->prepare("INSERT INTO complaint_images (complaint_id, image_path) VALUES (?, ?)");
+                        $imgStmt->execute([$complaint_id, $new_filename]);
+                    }
+                }
+            }
+        }
+        $pdo->commit();
+
+        // ไปหน้ายืนยันด้วย redirect เพื่อให้กดรีเฟรชแล้วไม่ส่งเรื่องซ้ำ
+        header('Location: complaint_form.php?sent=1', true, 303);
+        exit;
+    } catch (Exception $e) {
+        if ($pdo->inTransaction()) $pdo->rollBack();
+        $status_message = 'error';
+    }
+}
+
+$sent = $_SERVER['REQUEST_METHOD'] === 'GET' && isset($_GET['sent']);
+
+$notices = [
+    'missing' => ['ยังกรอกไม่ครบ', 'เลือกคณะ เล่าสิ่งที่เจอ และใส่ช่องทางติดต่อกลับ แล้วกดแจ้งเหตุอีกครั้ง'],
+    'invalid_file' => ['มีไฟล์ที่ไม่ใช่รูป', 'แนบได้เฉพาะ JPG, PNG, HEIC และ WebP ข้อความที่พิมพ์ไว้ยังอยู่ เลือกรูปใหม่แล้วกดแจ้งเหตุอีกครั้ง'],
+    'too_large' => ['รูปใหญ่เกินไป', 'ข้อความที่พิมพ์ไว้ยังอยู่ ลดจำนวนรูปหรือเลือกรูปที่เล็กลง แล้วกดแจ้งเหตุอีกครั้ง'],
+    'error' => ['ระบบบันทึกเรื่องไม่สำเร็จ', 'ข้อความที่พิมพ์ไว้ยังอยู่ กดแจ้งเหตุอีกครั้ง ถ้ายังไม่ได้ โทรหาศูนย์ได้เลย'],
+];
+?>
+<!DOCTYPE html>
+<html lang="th">
+<?php site_head('แจ้งเหตุ - ศูนย์เฝ้าระวัง RMUTP', 'เล่ากิจกรรมรับน้องหรือประชุมเชียร์ที่ไม่เหมาะสมให้ศูนย์เฝ้าระวัง มทร.พระนคร'); ?>
+<body>
+<a class="skip" href="#main">ข้ามไปเนื้อหา</a>
+<?php site_icons(); ?>
+
+<?php site_header('index.php', false); ?>
+
+<main id="main" class="wrap">
+<?php if ($sent): ?>
+    <div class="sent" id="sentPage" data-draft="complaint_form_data">
+        <?php sent_scene('thanks', 'heart', '#e77bc4'); ?>
+        <div class="sent-text">
+            <h1 class="page-title" tabindex="-1">ได้รับเรื่องแล้ว ขอบคุณที่บอกเรา</h1>
+            <p class="lead">การเล่าเรื่องแบบนี้ต้องใช้ความกล้า ต่อจากนี้ให้ทีมศูนย์ช่วยดูแล</p>
+            <ol class="steps">
+                <li><h3>รับเรื่อง</h3><p>เรื่องของคุณอยู่กับทีมแอดมินของศูนย์แล้ว</p></li>
+                <li><h3>ตรวจสอบ</h3><p>ทีมศูนย์ดูรายละเอียดและตรวจสอบเรื่องที่แจ้ง</p></li>
+                <li><h3>ติดต่อกลับ</h3><p>เราติดต่อผ่านช่องทางที่คุณให้ไว้</p></li>
+            </ol>
+            <div class="hero-actions">
+                <a class="btn btn-primary" href="index.php">กลับหน้าแรก</a>
+                <a class="btn btn-soft" href="complaint_form.php">แจ้งอีกเรื่อง</a>
+            </div>
+        </div>
+    </div>
+<?php else: ?>
+    <div class="report">
+        <div>
+            <a class="back" href="index.php"><svg aria-hidden="true"><use href="#i-back"/></svg>กลับหน้าแรก</a>
+            <div class="report-head">
+                <h1 class="page-title">เล่าให้เราฟังได้เลย</h1>
+                <p class="lead">ไม่ต้องเรียบเรียงให้สวย เล่าเท่าที่จำได้ก็พอ</p>
+            </div>
+
+            <?php if ($status_message): ?>
+            <?php form_notice($notices[$status_message][0], $notices[$status_message][1]); ?>
+            <?php endif; ?>
+
+            <form id="complaintForm" class="fields" method="POST" action="complaint_form.php" enctype="multipart/form-data"
+                  data-draft="complaint_form_data" <?php echo upload_limits(); ?>>
+
+                <div class="field">
+                    <label for="faculty_id">เกิดขึ้นที่คณะไหน</label>
+                    <select class="input" id="faculty_id" name="faculty_id" required aria-describedby="faculty_id_error">
+                        <option value="">เลือกคณะ</option>
+                        <?php foreach ($faculties as $fac): ?>
+                        <option value="<?php echo (int) $fac['id']; ?>"<?php if ($old['faculty_id'] === (string) $fac['id']) echo ' selected'; ?>><?php echo h($fac['name']); ?></option>
+                        <?php endforeach; ?>
+                    </select>
+                    <p class="field-error" id="faculty_id_error"><svg aria-hidden="true"><use href="#i-warn"/></svg>เลือกคณะที่เกิดเหตุ</p>
+                </div>
+
+                <div class="field">
+                    <label for="incident_details">เกิดอะไรขึ้น</label>
+                    <p class="hint" id="incident_details_hint">ถ้าจำได้ บอกวัน เวลา สถานที่ และคนที่เกี่ยวข้องด้วย</p>
+                    <textarea class="input" id="incident_details" name="incident_details" rows="6" required aria-describedby="incident_details_hint incident_details_error" placeholder="เช่น เย็นวันพุธ รุ่นพี่ให้อยู่ต่อที่ลานกิจกรรมจนเกือบสองทุ่ม ใครขอกลับก่อนจะโดนตะคอก"><?php echo h($old['incident_details']); ?></textarea>
+                    <p class="field-error" id="incident_details_error"><svg aria-hidden="true"><use href="#i-warn"/></svg>เล่าสิ่งที่เจอสั้น ๆ ก็ได้</p>
+                </div>
+
+                <?php photo_field('รูปหลักฐาน', 'ไม่มีก็แจ้งได้', 'complaintFileCountError'); ?>
+
+                <div class="field">
+                    <label for="reporter_contact">ให้เราติดต่อกลับทางไหน</label>
+                    <p class="hint" id="reporter_contact_hint">อีเมล เบอร์โทร หรือ LINE ID อย่างใดอย่างหนึ่ง ไม่ต้องบอกชื่อ ทีมแอดมินของศูนย์เท่านั้นที่เห็น</p>
+                    <input class="input" type="text" id="reporter_contact" name="reporter_contact" required aria-describedby="reporter_contact_hint reporter_contact_error" placeholder="เช่น 081-234-5678" value="<?php echo h($old['reporter_contact']); ?>">
+                    <p class="field-error" id="reporter_contact_error"><svg aria-hidden="true"><use href="#i-warn"/></svg>ใส่ช่องทางติดต่อกลับหนึ่งอย่าง</p>
+                </div>
+
+                <div class="send">
+                    <button class="btn btn-primary" type="submit" id="submitComplaintBtn"><svg aria-hidden="true"><use href="#i-chat"/></svg><span>แจ้งเหตุ</span></button>
+                    <p class="hint">ข้อความที่พิมพ์ไว้จะอยู่ในเครื่องนี้จนกว่าจะส่งสำเร็จ<br><button class="text-btn" type="button" data-dialog="clearBox">ล้างแบบฟอร์ม</button></p>
+                </div>
+            </form>
+        </div>
+
+        <aside class="report-side">
+            <div class="aside">
+                <div class="aside-text">
+                    <h2 class="field-label">ข้อมูลของคุณ</h2>
+                    <ul class="safe-list">
+                        <li><svg aria-hidden="true"><use href="#i-check"/></svg><div>เห็นเฉพาะทีมแอดมินของศูนย์</div></li>
+                        <li><svg aria-hidden="true"><use href="#i-check"/></svg><div>ไม่แสดงบนหน้าเว็บสาธารณะ</div></li>
+                        <li><svg aria-hidden="true"><use href="#i-check"/></svg><div>เราใช้ช่องทางที่ให้ไว้เพื่อติดต่อเรื่องนี้</div></li>
+                    </ul>
+                </div>
+                <?php if ($pic = mascot('note')): ?><div class="aside-pic"><img src="<?php echo $pic; ?>" alt=""></div><?php endif; ?>
+            </div>
+            <p class="urgent">ถ้ามีคนอยู่ในอันตรายตอนนี้ โทร <a href="tel:1669">1669</a> หรือ <a href="tel:191">191</a> ก่อน</p>
+        </aside>
+    </div>
+
+    <?php clear_form_dialog(); ?>
+<?php endif; ?>
+</main>
+
+<?php site_footer(); ?>
+<script src="assets/js/report-form.js" defer></script>
+</body>
+</html>

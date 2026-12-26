@@ -1,0 +1,169 @@
+/* จอมอนิเตอร์: ออกแบบให้อ่านจากระยะ 3 ถึง 5 เมตร
+   ขนาดทุกอย่างเป็น rem ที่ขยายตามจอ 1rem = 16px บนจอ 1920x1080 ตัวหนังสือที่ต้องอ่านจากไกลไม่เล็กกว่า 1.5rem */
+
+:root.mon {
+  font-size: max(12px, min(0.8333vw, 1.4815vh));
+  --night: #1d0b2a;
+  --night-tile: #371c4d;
+  --night-line: #55356f;
+  --night-soft: #d3c4df;
+  --pink: #f59bd8;
+  --yellow: #ffc145;
+  --green: #a5dc78;
+  --text-sm: max(15px, 1rem);
+  --text-md: max(16px, 1.25rem);
+  --text-xl: max(22px, 1.75rem);
+  color-scheme: dark;
+}
+.mon body { height: 100vh; height: 100dvh; display: flex; flex-direction: column; overflow: hidden; background: var(--night); color: #fff; }
+.mon svg { flex: none; }
+.mon [hidden] { display: none !important; }
+.mon :focus-visible { outline-color: var(--yellow); }
+.mon .sheet { color-scheme: light; }
+.is-complaint { --tone: var(--pink); }
+.is-abnormal { --tone: var(--yellow); }
+.is-normal { --tone: var(--green); }
+
+/* แถบบน */
+.mon-top { display: flex; align-items: center; gap: 2rem; padding: 1rem 1.5rem 0.75rem; }
+.mon-brand { flex: none; display: flex; align-items: center; gap: 1rem; min-width: 0; margin-right: auto; }
+.mon-brand img { width: 4rem; height: 4rem; padding: 0.4rem; border-radius: 1rem; background: #fff; }
+.mon-brand h1 { font: 500 2rem/1.3 var(--font-display); white-space: nowrap; }
+#net { font-size: 1.25rem; line-height: 1.5; color: var(--night-soft); white-space: nowrap; }
+#net::before { content: ""; display: inline-block; width: 0.7em; height: 0.7em; margin-right: 0.5em; border-radius: 50%; background: var(--green); }
+.is-offline #net::before { background: var(--yellow); }
+.mon-tools { display: grid; gap: 0.4rem; justify-items: end; }
+.mon-tools > * { display: flex; gap: 0.4rem; }
+.mon-tools a, .mon-tools button { display: inline-flex; align-items: center; min-height: max(36px, 2.25rem); padding: 0 1rem; border: 0; border-radius: 99px; background: var(--night-tile); color: #fff; font: 600 max(13px, 1rem)/1.3 var(--font-body); text-decoration: none; white-space: nowrap; cursor: pointer; }
+.mon-tools a:hover, .mon-tools button:hover { background: var(--night-line); }
+.mon-tools [aria-current] { background: #fff; color: var(--ink); }
+#soundBtn[aria-pressed="false"] { background: var(--yellow); color: var(--ink); }
+.mon-clock { text-align: right; line-height: 1.2; }
+.mon-clock b { display: block; font: 500 3.5rem/1.15 var(--font-display); font-variant-numeric: tabular-nums; }
+.mon-clock span { font-size: 1.25rem; color: var(--night-soft); white-space: nowrap; }
+
+/* ยอดรวม */
+.mon-stats { display: flex; gap: 2.5rem; }
+.mon-stat { display: flex; align-items: center; gap: 0.6rem; font-size: 1.5rem; font-weight: 600; white-space: nowrap; }
+.mon-stat svg { width: 2.25rem; height: 2.25rem; color: var(--tone); }
+.mon-stat b { font: 500 3.5rem/1.1 var(--font-display); color: var(--tone); font-variant-numeric: tabular-nums; }
+.mon-stats-big { justify-content: space-between; gap: 1rem; }
+.mon-stats-big .mon-stat { flex: 1; padding: 0.75rem 1.5rem; border-radius: 1.5rem; background: var(--night-tile); }
+.mon-stats-big .mon-stat b { font-size: 4.5rem; }
+
+.mon-main { flex: 1; min-height: 0; padding: 0.5rem 1.5rem; }
+.mon-legend { display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem 1.5rem; padding: 0.25rem 1.5rem 0.9rem; font-size: max(13px, 1.25rem); color: var(--night-soft); }
+.mon-legend span { display: inline-flex; align-items: center; color: #fff; }
+.mon-legend span::before { content: ""; width: 1.4em; height: 1.4em; margin-right: 0.5em; border-radius: 0.4em; background: var(--tone); }
+
+/* ช่องคณะ: พื้นสีเต็มช่องเมื่อมีเรื่องใหม่ มองจากไกลเห็นก่อนอ่านออก */
+.tiles { height: 100%; min-height: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-auto-rows: minmax(0, 1fr); gap: 1rem; }
+.tile { position: relative; min-height: 0; display: flex; flex-direction: column; justify-content: space-between; gap: 0.5rem; padding: 1.1rem 1.25rem; border-radius: 1.5rem; background: var(--night-tile); overflow: hidden; }
+.tile-top { display: flex; align-items: flex-start; gap: 1rem; min-height: 0; }
+.tile-logo { width: 4.25rem; height: 4.25rem; flex: none; padding: 0.4rem; border-radius: 1rem; background: #fff; color: var(--brand); }
+.tile-logo img, .tile-logo svg { display: block; width: 100%; height: 100%; object-fit: contain; }
+.tile h3 { font: 500 1.75rem/1.3 var(--font-display); text-wrap: pretty; }
+.tile-sub { font-size: 1.25rem; line-height: 1.4; color: var(--night-soft); }
+.tile-new { font-size: 1.375rem; font-weight: 600; line-height: 1.4; }
+.tile-nums { display: flex; gap: 1.75rem; }
+.num { display: flex; align-items: center; gap: 0.5rem; font: 500 2.75rem/1.1 var(--font-display); font-variant-numeric: tabular-nums; color: var(--tone); }
+.num svg { width: 1.9rem; height: 1.9rem; }
+.num.is-zero { color: #9a82ad; }
+.is-hot { background: var(--tone); color: var(--ink); }
+.is-hot .tile-sub, .is-hot .num, .is-hot .num.is-zero { color: var(--ink); }
+.tiles-photo .tile { padding-right: calc(32% + 1.25rem); }
+.tiles-photo .tile h3 { font-size: 2.125rem; }
+.tiles-photo .tile-sub { font-size: 1.5rem; }
+.tiles-photo .num { font-size: 3.5rem; }
+.tiles-photo .num svg { width: 2.25rem; height: 2.25rem; }
+.tile-photo { position: absolute; inset: 0 0 0 auto; width: 32%; height: 100%; object-fit: cover; }
+
+/* จอรวม */
+.mon-nexus { display: grid; grid-template-columns: minmax(0, 1fr) 31rem; grid-template-rows: auto minmax(0, 1fr); gap: 1rem 1.5rem; }
+.mon-nexus .tiles { grid-row: 2; }
+.mon-feed { grid-area: 1 / 2 / 3 / 3; min-height: 0; display: flex; flex-direction: column; gap: 0.75rem; }
+.mon h2 { font: 500 1.875rem/1.4 var(--font-display); }
+
+/* รายการ */
+.mon-list { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 0.75rem; overflow-y: auto; scrollbar-width: thin; scrollbar-color: var(--night-line) transparent; border-radius: 1.25rem; }
+.item { position: relative; flex: none; width: 100%; display: grid; grid-template-columns: 3rem minmax(0, 1fr); gap: 0 1rem; padding: 1rem 1.25rem; border: 0; border-radius: 1.25rem; background: var(--night-tile); color: #fff; font: 400 1.375rem/1.5 var(--font-body); text-align: left; }
+button.item { cursor: pointer; }
+button.item:hover { box-shadow: inset 0 0 0 3px var(--tone); }
+.mon button.item:focus-visible { outline-offset: -4px; border-radius: 1.25rem; }
+.item > svg { width: 2.75rem; height: 2.75rem; color: var(--tone); }
+.item-head { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 1rem; }
+.item-head b { font: 500 1.625rem/1.4 var(--font-display); }
+.item-age { font-weight: 600; white-space: nowrap; color: var(--tone); }
+.item-text { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; overflow-wrap: anywhere; }
+.item-pics { display: inline-flex; align-items: center; gap: 0.4rem; margin-top: 0.25rem; font-size: 1.25rem; }
+.item-pics svg { width: 1.5rem; height: 1.5rem; }
+.item.is-hot { background: var(--tone); color: var(--ink); }
+.item.is-hot > svg, .item.is-hot .item-age { color: var(--ink); }
+.item.is-normal.is-hot { background: var(--night-tile); color: #fff; }
+.item.is-normal.is-hot > svg, .item.is-normal.is-hot .item-age { color: var(--tone); }
+.mon-none { margin: auto; padding: 2rem; font-size: 1.75rem; color: var(--night-soft); text-align: center; }
+
+.mon-live { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.5rem; }
+.mon-live section { min-height: 0; display: flex; flex-direction: column; gap: 0.5rem; }
+.mon-live header { display: flex; align-items: center; gap: 2rem; }
+.mon-live h2 { margin-right: auto; }
+
+/* มีเรื่องใหม่เข้ามา: แถบใหญ่ทับด้านบน 20 วินาที */
+.alarm { position: fixed; inset: 0 0 auto; z-index: 30; display: flex; align-items: center; gap: 2rem; width: 100%; min-height: 11rem; padding: 1.5rem 3rem; border: 0; background: var(--tone); color: var(--ink); text-align: left; font: 600 2.25rem/1.4 var(--font-body); cursor: pointer; }
+.alarm > svg { width: 6rem; height: 6rem; }
+.alarm b { display: block; font: 500 4rem/1.25 var(--font-display); }
+.lost { position: fixed; inset: auto 0 0; z-index: 31; padding: 1.25rem 2rem; background: var(--yellow); color: var(--ink); font: 600 2rem/1.4 var(--font-body); text-align: center; }
+@media (prefers-reduced-motion: no-preference) {
+  .alarm { animation: alarm-in 0.4s var(--ease-out), alarm-beat 0.8s 0.5s ease-in-out 4; }
+  .is-arriving { animation: alarm-beat 0.8s ease-in-out 6; }
+}
+@keyframes alarm-in { from { transform: translateY(-100%); } }
+@keyframes alarm-beat { 50% { background: #fff; } }
+
+@media (min-width: 961px) and (max-width: 1320px) {
+  .mon-top { flex-wrap: wrap; row-gap: 0.25rem; }
+  .mon-top .mon-stats { order: 5; width: 100%; }
+}
+
+/* จอสี่เหลี่ยม 4:3 หรือโน้ตบุ๊กเล็ก: คืนที่ให้ชื่อคณะ */
+@media (min-width: 961px) and (max-width: 1200px) {
+  .mon-nexus { grid-template-columns: minmax(0, 1fr) 24rem; }
+  .mon-main .tile { padding: 0.75rem 0.9rem; }
+  .mon-main .tile h3 { font-size: 1.5rem; }
+  .tiles .tile-logo { width: 3rem; height: 3rem; }
+  .tiles-photo .tile-photo { display: none; }
+}
+
+/* จอเล็ก: เปิดดูจากมือถือหรือแท็บเล็ตแนวตั้ง เลื่อนได้ตามปกติ */
+@media (max-width: 960px) {
+  :root.mon { font-size: 12.5px; }
+  .mon body { height: auto; min-height: 100dvh; overflow: visible; }
+  .mon-top { flex-wrap: wrap; gap: 0.75rem 1rem; }
+  .mon-clock span { display: none; }
+  .mon-clock b { font-size: 2.25rem; }
+  .mon-tools { order: 3; width: 100%; justify-items: start; }
+  .mon-tools > * { flex-wrap: wrap; }
+  .mon-tools a, .mon-tools button { min-height: 44px; font-size: 14px; }
+  .mon-stats { order: 4; width: 100%; flex-wrap: wrap; gap: 0.5rem 1.5rem; }
+  .mon-stats-big .mon-stat { flex: 1 1 100%; }
+  .mon-stats-big .mon-stat b { font-size: 3.25rem; }
+  .mon-main { flex: none; }
+  .mon-nexus, .mon-live { display: flex; flex-direction: column; }
+  .mon-nexus .mon-feed { order: 2; }
+  .mon-nexus .tiles { order: 3; }
+  .mon-list { overflow: visible; }
+  .mon-live header { flex-wrap: wrap; gap: 0 1.5rem; }
+  .tiles { height: auto; grid-template-columns: minmax(0, 1fr); grid-auto-rows: auto; }
+  .tile { min-height: 12rem; }
+  .tiles-photo .tile { padding-right: calc(24% + 1rem); }
+  .tiles-photo .tile-photo { width: 24%; }
+  .tiles-photo .tile h3 { font-size: 1.75rem; }
+  .tiles-photo .num { font-size: 2.5rem; }
+  .tiles-photo .tile-nums { gap: 1rem; }
+  .alarm { padding: 1rem 1.25rem; gap: 1rem; font-size: 1.5rem; }
+  .alarm > svg { width: 3.5rem; height: 3.5rem; }
+  .alarm b { font-size: 2.25rem; }
+}
+@media (min-width: 560px) and (max-width: 960px) {
+  .tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}

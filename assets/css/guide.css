@@ -1,0 +1,136 @@
+/* คู่มือทีมลงพื้นที่: บนเว็บไหลตามจอ ตอนพิมพ์เป็น A4 แนวตั้ง หนึ่ง .page ต่อหนึ่งแผ่น */
+
+.guide { --phone: 300px; }
+.guide h2 { font-size: var(--text-2xl); line-height: 1.35; text-wrap: balance; }
+.guide a { color: var(--brand); font-weight: 600; text-underline-offset: 4px; }
+.guide .btn-primary { color: var(--paper); }
+.guide .brand { font-weight: 400; }
+.page { width: min(100% - 40px, var(--page)); margin: 0 auto var(--gap-section); }
+.page-foot { display: none; }
+
+/* โทรศัพท์: 1em = 10px ของหน้าจอจริงขนาด 390px */
+.phone { width: var(--phone); font-size: calc(var(--phone) / 41); flex: none; padding: 1em; border-radius: 5.6em; background: var(--ink); }
+.phone-bar { position: relative; display: flex; justify-content: space-between; align-items: center; height: 4.4em; padding: 0 2.6em; border-radius: 4.6em 4.6em 0 0; color: var(--ink); }
+.phone-bar span { font: 600 1.6em/1 var(--font-body); }
+.phone-bar i { position: absolute; left: 50%; top: 1em; width: 9.5em; height: 2.6em; margin-left: -4.75em; border-radius: 2em; background: var(--ink); }
+.phone-bar svg { width: 2.8em; height: 1.4em; }
+.phone-screen { position: relative; overflow: hidden; border-radius: 0 0 4.6em 4.6em; }
+.phone-screen img { width: 100%; }
+.ring { position: absolute; box-shadow: 0 0 0 0.5em var(--petal), 0 0 0 0.9em #fff; border-radius: 1.8em; }
+
+/* ปก */
+.cover { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 24px 48px; align-items: center; margin-top: 16px; padding: 56px; border-radius: var(--radius-tile); background: var(--brand-soft); overflow: hidden; }
+.cover-text { display: grid; gap: 16px; justify-items: start; }
+.cover-mark { width: 96px; }
+.cover h1 { font: 500 clamp(2.5rem, 1.6rem + 3.4vw, 4rem)/1.3 var(--font-display); color: var(--brand); text-wrap: balance; }
+.cover-lead { font: 500 var(--text-xl)/1.5 var(--font-display); }
+.cover-phones { display: flex; align-items: flex-start; align-self: start; margin-bottom: -180px; }
+.phone-back { margin: 60px -90px 0 0; }
+.cover-org { grid-column: 1; font-size: var(--text-sm); }
+
+/* เตรียมตัว */
+.prep, .fix, .asks { display: grid; gap: 28px; }
+.ticks { display: grid; gap: 20px; }
+.ticks li { display: grid; grid-template-columns: 2em minmax(0, 1fr); gap: 0.9em; }
+.ticks svg { width: 2em; height: 2em; }
+.ticks strong { display: block; font-weight: 600; }
+.look { display: grid; gap: 18px; padding: 36px; border-radius: var(--radius-tile); background: var(--leaf-soft); }
+.look ol { display: grid; gap: 12px; counter-reset: look; }
+.look li { counter-increment: look; display: grid; grid-template-columns: 2em minmax(0, 1fr); gap: 0.8em; align-items: center; font-weight: 600; }
+.look li::before { content: counter(look); width: 2em; height: 2em; display: grid; place-items: center; border-radius: 50%; background: var(--paper); font: 500 1em/1 var(--font-display); }
+.sos { display: flex; gap: 0.8em; align-items: center; padding: 20px 28px; border-radius: 20px; background: var(--marigold); font-weight: 600; }
+.sos svg { width: 1.8em; height: 1.8em; flex: none; }
+.guide .sos a { color: var(--ink); }
+
+/* ขั้นตอน */
+.step { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 56px; align-items: center; }
+.step-text { display: grid; gap: 20px; }
+.step-no { width: 2.2em; height: 2.2em; display: grid; place-items: center; border-radius: 50%; background: var(--marigold); font: 500 1.75rem/1 var(--font-display); }
+.step ul { display: grid; gap: 14px; }
+.step ul li { position: relative; padding-left: 1.4em; }
+.step ul li::before { content: ""; position: absolute; left: 0; top: 0.6em; width: 0.6em; height: 0.6em; border-radius: 50%; background: var(--brand); }
+.url span, .step li strong { white-space: nowrap; }
+.tip { padding: 18px 22px; border-radius: 20px; background: var(--tint); }
+.step-phone { display: grid; place-items: center; padding: 40px 20px; border-radius: var(--radius-tile); background: var(--tint); }
+.tint-0 { --tint: var(--brand-soft); }
+.tint-1 { --tint: var(--leaf-soft); }
+.tint-2 { --tint: var(--marigold-soft); }
+.tint-3 { --tint: var(--petal-soft); }
+
+/* แก้ปัญหา: ตัดมาเฉพาะช่วงจอที่ต้องดู */
+.fix-row { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 36px; align-items: center; padding: 28px; border-radius: var(--radius-tile); background: var(--mist); }
+.phone-cut { --phone: 250px; }
+.phone-cut .phone-bar { display: none; }
+.phone-cut, .phone-cut .phone-screen { border-radius: 3em; }
+.phone-cut .phone-screen { height: 26em; border-radius: 2.2em; }
+.phone-cut img { position: absolute; left: 0; top: -44em; }
+.shot-top img { top: -8em; }
+.fix h3 { font-size: var(--text-xl); }
+
+.asks dl { display: grid; }
+.asks dt { font-weight: 600; }
+.asks dd { margin: 4px 0 20px; }
+.call-list li { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 4px 20px; padding: 14px 0; border-top: 1px solid var(--line); }
+.call-list strong { display: block; font-weight: 600; }
+.guide .call-list a { font: 500 var(--text-xl)/1.4 var(--font-display); text-decoration: none; white-space: nowrap; }
+
+@media screen and (max-width: 860px) {
+  .guide { --phone: min(290px, 76vw); }
+  .cover { grid-template-columns: minmax(0, 1fr); padding: 32px 24px; }
+  .cover-org { grid-row: 2; }
+  .cover-phones { justify-content: center; margin-bottom: -150px; }
+  .phone-back { display: none; }
+  .step { grid-template-columns: minmax(0, 1fr); gap: 28px; }
+  .look { padding: 26px 22px; }
+  .fix-row { grid-template-columns: minmax(0, 1fr); justify-items: center; padding: 22px; }
+  .fix-row > div:last-child { justify-self: start; }
+}
+
+@page { size: A4 portrait; margin: 0; }
+@media print {
+  /* ตัวหนังสือเนื้อหา 16pt ขั้นตอน 19pt หัวข้อ 34pt ให้อ่านออกบนกระดาษและบนจอโทรศัพท์ */
+  html { font-size: 16pt; scroll-behavior: auto; }
+  html, body { overflow: visible; }
+  body { font-size: 16pt; text-wrap: pretty; line-height: 1.65; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .top, .foot, .screen-only { display: none; }
+  .rise, .pop { animation: none; }
+  .guide { --phone: 88mm; --text-2xl: 34pt; --text-xl: 21pt; --text-sm: 13pt; }
+  .page { position: relative; width: 210mm; height: 297mm; margin: 0; padding: 18mm 18mm 26mm; border-radius: 0; overflow: hidden; break-after: page; align-content: start; }
+  .page:last-child { break-after: auto; }
+  .page-foot { position: absolute; left: 18mm; right: 18mm; bottom: 11mm; display: flex; align-items: center; gap: 3mm; font-size: 12pt; color: var(--ink-soft); }
+  .page-foot img { width: 8mm; }
+  .page-foot span { margin-left: auto; }
+
+  .cover { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto minmax(0, 1fr); align-items: start; gap: 8mm; padding: 22mm 18mm 0; }
+  .cover-text { gap: 4mm; justify-items: center; text-align: center; }
+  .cover-mark { width: 26mm; }
+  .cover h1 { font-size: 52pt; white-space: nowrap; }
+  .cover-lead { font-size: 23pt; line-height: 1.45; }
+  .cover-org { grid-row: 2; text-align: center; }
+  .cover-phones { grid-row: 3; justify-content: center; align-items: flex-start; margin: 0; }
+  .cover { --phone: 84mm; }
+  .phone-back { margin: 14mm -14mm 0 0; }
+
+  .prep { gap: 8mm; }
+  .prep h2, .fix h2, .asks h2 { font-size: 30pt; }
+  .ticks { gap: 5mm; }
+  .look { gap: 5mm; padding: 8mm; border-radius: 8mm; }
+  .look ol { gap: 3.500mm; }
+  .sos { padding: 6mm 8mm; border-radius: 6mm; }
+
+  .step { grid-template-columns: 106mm 104mm; gap: 0; padding: 0; align-items: stretch; align-content: stretch; }
+  .step-text { position: relative; padding: 24mm 8mm 26mm 16mm; gap: 8mm; align-content: start; }
+  .step-text .page-foot { left: 16mm; right: 8mm; }
+  .step-no { font-size: 34pt; }
+  .step ul { gap: 6mm; font-size: 19pt; line-height: 1.55; }
+  .tip { padding: 6mm; border-radius: 6mm; font-size: 17pt; line-height: 1.6; }
+  .step-phone { padding: 0; border-radius: 0; }
+
+  .fix { gap: 7mm; }
+  .fix-row { gap: 9mm; padding: 6mm; border-radius: 8mm; }
+  .phone-cut { --phone: 82mm; }
+  .asks { gap: 5mm; }
+  .asks dd { margin: 0 0 4mm; }
+  .call-title { margin-top: 2mm; }
+  .call-list li { padding: 3mm 0; }
+}
